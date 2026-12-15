@@ -1,0 +1,603 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Coffee Chat: The Informational Interview Challenge</title>
+<style>
+:root{
+  --cream:#f4f8fc; --paper:#ffffff; --ink:#003c71; --muted:#5e6570;
+  --gold:#ffd200; --gold2:#eee8c5; --blue:#00539f; --teal:#00a0df;
+  --coral:#ffd200; --lav:#bdbdbd; --green:#d9f4e7; --red:#ffe0dc; --road:#bdbdbd;
+  --shadow:6px 6px 0 var(--ink); --r:12px;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0;min-height:100%;background:var(--cream);color:var(--ink);font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+body{padding:18px}
+button{font:inherit}
+button:focus-visible{outline:4px solid var(--blue);outline-offset:3px}
+.wrap{max-width:1200px;margin:0 auto;display:grid;gap:16px}
+.card{background:var(--paper);border:3px solid var(--ink);border-radius:var(--r);box-shadow:var(--shadow);padding:20px}
+.topbar{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.brand{font-weight:900;font-size:clamp(1.35rem,3vw,2rem);line-height:1}
+.pill{border:3px solid var(--ink);border-radius:999px;padding:7px 12px;font-weight:800;background:var(--gold)}
+.spacer{flex:1}
+.timer{font-variant-numeric:tabular-nums;background:var(--ink);color:#fff;padding:8px 12px;border-radius:8px;font-weight:900}
+.timer strong{color:var(--gold)}
+.scorebox{min-width:220px}
+.scoreline{display:flex;justify-content:space-between;font-weight:800;margin-bottom:5px}
+.track{height:14px;border:3px solid var(--ink);border-radius:999px;overflow:hidden;background:#fff}
+.fill{height:100%;width:0;background:var(--gold);transition:width .35s ease}
+.screen{display:none!important}
+.screen.active{display:block!important}
+#intro.screen.active{display:grid!important}
+.hero{grid-template-columns:1.15fr .85fr;gap:18px;align-items:center;min-height:520px}
+.hero-art{min-height:360px;border:3px solid var(--ink);border-radius:var(--r);background:
+radial-gradient(circle at 25% 20%,#fff 0 8%,transparent 8.5%),
+linear-gradient(145deg,var(--gold2),#eee8c5 45%,#fff 45%);
+position:relative;overflow:hidden}
+.coffee{position:absolute;left:16%;bottom:14%;width:130px;height:90px;border:5px solid var(--ink);border-radius:12px 12px 35px 35px;background:#fff}
+.coffee:after{content:"";position:absolute;right:-52px;top:14px;width:48px;height:48px;border:5px solid var(--ink);border-left:0;border-radius:0 28px 28px 0}
+.steam{position:absolute;width:12px;height:55px;border-left:4px solid var(--ink);border-radius:50%;opacity:.75}
+.s1{left:33%;bottom:42%;transform:rotate(8deg)} .s2{left:40%;bottom:46%;transform:rotate(-8deg)}
+.chatbubble{position:absolute;right:9%;top:14%;width:50%;background:#fff;border:4px solid var(--ink);border-radius:24px;padding:18px;font-weight:900;font-size:1.1rem;box-shadow:5px 5px 0 var(--ink)}
+.chatbubble:after{content:"";position:absolute;bottom:-18px;left:28px;width:28px;height:28px;background:#fff;border-right:4px solid var(--ink);border-bottom:4px solid var(--ink);transform:rotate(45deg)}
+h1,h2,h3,p{margin-top:0}
+h1{font-size:clamp(2.3rem,6vw,4.6rem);line-height:.98;margin-bottom:15px}
+h2{font-size:clamp(1.5rem,4vw,2.5rem);line-height:1.05}
+h3{margin:0}
+.kicker{font-size:.85rem;font-weight:900;letter-spacing:.12em;text-transform:uppercase;color:var(--blue)}
+.lead{font-size:1.05rem;line-height:1.55;color:#343943}
+.btn{border:3px solid var(--ink);border-radius:9px;background:var(--gold);box-shadow:4px 4px 0 var(--ink);padding:12px 18px;font-weight:900;cursor:pointer}
+.btn:hover{transform:translateY(-1px)}
+.btn:active{transform:translate(2px,2px);box-shadow:2px 2px 0 var(--ink)}
+.btn.secondary{background:#fff}
+.stage-head{display:flex;gap:12px;align-items:flex-start;flex-wrap:wrap;margin-bottom:14px}
+.step{background:var(--ink);color:var(--gold);font-weight:900;padding:7px 10px;border-radius:7px}
+.scene{display:grid;grid-template-columns:320px 1fr;gap:18px;align-items:start}
+.visual{border:3px solid var(--ink);border-radius:var(--r);background:#f7f8fb;min-height:315px;padding:16px;position:relative;overflow:hidden}
+.profile{background:#fff;border:3px solid var(--ink);border-radius:10px;padding:14px;box-shadow:4px 4px 0 var(--ink)}
+.avatar{width:72px;height:72px;border:3px solid var(--ink);border-radius:50%;display:grid;place-items:center;font-size:1.8rem;font-weight:900;background:var(--teal)}
+.small{font-size:.88rem;color:var(--muted)}
+.window{background:#fff;border:3px solid var(--ink);border-radius:10px;overflow:hidden}
+.windowbar{height:34px;background:var(--ink);display:flex;gap:6px;align-items:center;padding:0 10px}
+.dot{width:10px;height:10px;border-radius:50%;background:var(--gold)}
+.windowbody{padding:15px}
+.msg{border:2px solid var(--ink);border-radius:16px 16px 16px 4px;padding:11px 13px;background:#fff;margin:8px 0;max-width:90%}
+.msg.them{background:var(--gold2)}
+.notes{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.note{border:3px solid var(--ink);padding:10px;background:#fff4a8;min-height:94px;transform:rotate(-1deg);font-weight:700}
+.note:nth-child(2){background:#dff4ff;transform:rotate(1deg)}
+.choices{display:grid;gap:10px}
+.choice{width:100%;text-align:left;border:3px solid var(--ink);border-radius:10px;background:#fff;box-shadow:3px 3px 0 var(--ink);padding:13px 14px;cursor:pointer;display:grid;grid-template-columns:36px 1fr;gap:10px;align-items:start;line-height:1.35}
+.choice:hover{background:var(--gold2)}
+.choice .letter{width:30px;height:30px;background:var(--ink);color:var(--gold);border-radius:7px;display:grid;place-items:center;font-weight:900}
+.feedback{display:none;margin-top:14px;border:3px solid var(--ink);border-radius:10px;padding:14px}
+.feedback.show{display:block}
+.feedback.good{background:var(--green)}
+.feedback.mid{background:#fff5ce}
+.feedback.bad{background:var(--red)}
+.feedback b{display:block;margin-bottom:4px}
+.nextrow{display:flex;justify-content:flex-end;margin-top:12px}
+.result-grid{display:grid;grid-template-columns:.8fr 1.2fr;gap:18px;align-items:center}
+.bigscore{aspect-ratio:1;max-width:280px;margin:auto;border:5px solid var(--ink);border-radius:50%;display:grid;place-items:center;background:var(--gold);box-shadow:8px 8px 0 var(--ink);text-align:center}
+.bigscore strong{font-size:4rem;line-height:1}
+.bigscore span{font-weight:900}
+.recap{display:grid;gap:9px;margin:16px 0}
+.recap div{border:3px solid var(--ink);border-radius:9px;padding:10px 12px;background:#fff}
+.footer{text-align:center;color:var(--muted);font-size:.82rem;padding:8px}
+
+/* map / hallway screen */
+.map-screen.active{display:block!important}
+.journey-wrap{display:grid;grid-template-columns:minmax(0,1fr) 280px;gap:18px;align-items:start}
+.hallmap{position:relative;aspect-ratio:16/10;border:3px solid var(--ink);border-radius:12px;overflow:hidden;background:#eaf3fa;box-shadow:var(--shadow);padding:12px}
+.hallmap:before{content:"";position:absolute;inset:0;background:radial-gradient(var(--ink) 1.1px,transparent 1.4px) 0 0/18px 18px;opacity:.11;pointer-events:none}
+.road{position:absolute;left:7%;right:7%;top:43%;height:20%;background:var(--road);border:3px solid var(--ink);border-radius:8px;box-shadow:4px 4px 0 var(--ink)}
+.road:after{content:"";position:absolute;left:4%;right:4%;top:50%;height:0;border-top:5px dashed rgba(255,255,255,.8);transform:translateY(-50%)}
+.entrance-tag{position:absolute;left:4%;top:49%;transform:translateY(-50%);background:var(--ink);color:var(--gold);font-weight:900;padding:6px 10px;border-radius:6px;border:3px solid var(--ink)}
+.connector{position:absolute;width:3.6%;height:13%;background:var(--road);border:3px solid var(--ink)}
+.conn1{left:23%;top:30%}.conn2{left:73%;top:30%}.conn3{left:23%;top:63%}.conn4{left:73%;top:63%}
+.room{position:absolute;width:30%;height:23%;border:3px solid var(--ink);border-radius:10px;background:#fff;box-shadow:4px 4px 0 var(--ink);overflow:hidden}
+.room-head{position:absolute;left:10px;top:10px;background:#eee8c5;border:3px solid var(--ink);padding:6px 10px;font-weight:900}
+.room .status{position:absolute;left:10px;bottom:10px;background:#fff;border:3px solid var(--ink);padding:5px 9px;font-weight:900}
+.room.active{box-shadow:0 0 0 5px var(--gold),4px 4px 0 var(--ink)}
+.room1{left:4%;top:12%;background:#e3f2fb}
+.room2{right:4%;top:12%;background:#fff4c2}
+.room3{left:4%;bottom:9%;background:#e8eef4}
+.room4{right:4%;bottom:9%;background:#d7eaf8}
+.room svg{width:100%;height:100%}
+.walker{position:absolute;width:42px;height:42px;border:3px solid var(--ink);border-radius:50%;background:var(--gold);display:grid;place-items:center;font-size:.78rem;font-weight:900;transform:translate(-50%,-50%);transition:left .14s linear,top .14s linear;z-index:6;box-shadow:2px 2px 0 var(--ink)}
+.map-note{font-weight:800;min-height:3.2em}
+.pad2{display:grid;grid-template-columns:repeat(3,52px);gap:7px;justify-content:center;margin-top:12px}
+.pad2 button{height:50px;border:3px solid var(--ink);border-radius:8px;background:#fff;font-size:1.2rem;font-weight:900;box-shadow:2px 2px 0 var(--ink);cursor:pointer}.pad2 #enterRoomBtn{font-size:.78rem;background:var(--gold2)}
+.route-card{border:3px solid var(--ink);border-radius:10px;background:#fff;padding:13px;box-shadow:4px 4px 0 var(--ink)}
+.route-card div{padding:8px;border-bottom:2px dashed #c5c5c5;font-weight:800}.route-card div:last-child{border:0}
+.route-card .done{background:var(--green)}
+.route-card .here{background:var(--gold2)}
+.legend{font-size:.9rem;color:var(--muted)}
+
+/* trailer */
+.trailerbox{position:fixed;inset:0;background:#003c71de;z-index:80;display:grid;place-items:center;padding:18px}
+.trailer-inner{width:min(980px,96vw);background:#fff;border:4px solid var(--ink);border-radius:14px;box-shadow:8px 8px 0 var(--gold);overflow:hidden}
+.trailer-main{display:grid;grid-template-columns:1.05fr .95fr;min-height:540px}
+.trailer-stage{position:relative;background:linear-gradient(135deg,#ffd200,#f4f8fc);padding:24px;overflow:hidden}
+.trailer-stage:before{content:"";position:absolute;inset:0;background:radial-gradient(var(--ink) 1.2px,transparent 1.5px) 0 0/18px 18px;opacity:.1}
+.trailer-bubble{position:absolute;right:24px;top:18px;max-width:210px;background:#fff;border:3px solid var(--ink);border-radius:20px;padding:12px;font-weight:900;box-shadow:4px 4px 0 var(--ink);z-index:2;animation:floaty 3s ease-in-out infinite}
+.trailer-cup{position:absolute;left:26px;bottom:30px;width:120px;height:84px;border:5px solid var(--ink);border-radius:12px 12px 32px 32px;background:#fff;z-index:2}
+.trailer-cup:after{content:"";position:absolute;right:-42px;top:12px;width:38px;height:38px;border:5px solid var(--ink);border-left:0;border-radius:0 28px 28px 0}
+.trailer-steam{position:absolute;width:10px;height:54px;border-left:4px solid var(--ink);border-radius:50%;opacity:.7;z-index:2}
+.ts1{left:56px;bottom:120px;transform:rotate(8deg)} .ts2{left:84px;bottom:128px;transform:rotate(-8deg)}
+.tcards{position:relative;z-index:2;display:grid;gap:12px;margin-top:160px}
+.tcard{border:3px solid var(--ink);border-radius:12px;background:#fff;padding:13px 14px;font-weight:900;box-shadow:4px 4px 0 var(--ink);opacity:.25;transform:translateX(-15px);transition:.35s}
+.tcard.on{opacity:1;transform:none;background:var(--gold2)}
+.trailer-script{padding:24px;display:grid;align-content:start;gap:14px}
+.script-box{border:3px solid var(--ink);border-radius:12px;background:#f4f8fc;min-height:180px;padding:18px;box-shadow:4px 4px 0 var(--ink)}
+.script-step{font-weight:900;color:var(--blue);text-transform:uppercase;letter-spacing:.08em;font-size:.82rem}
+.script-text{font-size:1.08rem;line-height:1.5;min-height:108px}
+.script-progress{height:14px;border:3px solid var(--ink);border-radius:999px;background:#fff;overflow:hidden}
+.script-progress i{display:block;height:100%;width:0;background:var(--gold);transition:width .5s linear}
+.trailer-controls{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.voice-note{font-size:.92rem;color:var(--muted)}
+@keyframes floaty{50%{transform:translateY(-6px)}}
+
+/* responsive */
+
+.station-pop{position:fixed;inset:0;background:#003c71cf;z-index:70;display:grid;place-items:center;padding:20px}
+.station-card{min-width:min(560px,92vw);background:#fff;border:4px solid var(--ink);border-radius:16px;box-shadow:9px 9px 0 var(--gold);padding:28px;text-align:center;animation:stationIn .35s ease-out}
+.station-icon{font-size:3.2rem;line-height:1}
+.station-card h2{margin:.4rem 0}.station-card p{margin:0;color:var(--muted)}
+@keyframes stationIn{from{opacity:0;transform:scale(.88)}to{opacity:1;transform:none}}
+
+@media(max-width:860px){
+  .hero,.scene,.result-grid,.journey-wrap,.trailer-main{grid-template-columns:1fr}
+  .hero{min-height:auto}.hero-art{min-height:270px}
+  .visual{min-height:240px}
+  .trailer-stage{min-height:300px}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+.intro-trailer{min-width:0;border:3px solid var(--ink);border-radius:var(--r);overflow:hidden;background:white;box-shadow:var(--shadow)}
+.trailer-heading{padding:12px 14px;display:flex;justify-content:space-between;gap:10px;background:var(--gold2);border-bottom:3px solid var(--ink)}
+.intro-trailer video{display:block;width:100%;aspect-ratio:16/9;background:#003c71;object-fit:contain}
+.intro-trailer p{padding:10px 14px;margin:0}
+.intro-trailer video::cue{color:#fff;background-color:rgba(0,0,0,.88);font-size:90%;font-family:Arial,sans-serif;}
+/* UD branding — primary colors dominate; feedback colors remain semantic. */
+.topbar{background:var(--blue);color:#fff;border-color:var(--ink)}
+.topbar .pill{color:var(--ink);background:var(--gold)}
+#intro h1,.stage-head h2,#result h2{color:var(--blue)}
+.btn{color:var(--ink)}
+.btn.secondary{color:var(--blue)}
+.room-head{background:var(--blue);color:#fff}
+.room.active{box-shadow:0 0 0 5px var(--gold),4px 4px 0 var(--ink)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="card topbar">
+    <div class="brand">☕ Coffee Chat</div>
+    <div class="pill" id="progressPill">5-Minute Challenge</div>
+    <div class="spacer"></div>
+    <div class="scorebox" id="scoreBox" hidden>
+      <div class="scoreline"><span>Networking Score</span><span id="scoreText">0</span></div>
+      <div class="track" aria-label="Networking score"><div class="fill" id="scoreFill"></div></div>
+    </div>
+    <div class="timer" id="timerBox" hidden>⏱ <strong id="timer">5:00</strong></div>
+  </header>
+
+  <main>
+    <section id="intro" class="screen active card hero">
+      <div>
+        <div class="kicker">Informational Interview Challenge</div>
+        <h1>Practice your coffee chat before the real one.</h1>
+        <p class="lead" id="introLead">Explore career possibilities and build professional connections. In this learning game, you will practice the full informational interview journey.</p>
+        <p class="lead"><strong>An informational interview</strong> is a short conversation where you learn from someone already working in a field you care about.</p>
+        <div style="display:flex;gap:10px;flex-wrap:wrap">
+          <button class="btn" id="startBtn">Start the challenge →</button>
+          <button class="btn secondary" id="trailerBtn">▶ Play trailer</button>
+        </div>
+      </div>
+      <div class="intro-trailer">
+        <div class="trailer-heading"><b>Watch the game trailer</b><span>1:35</span></div>
+        <video id="coffeeTrailerVideo" controls playsinline preload="metadata" aria-label="Coffee Chat game trailer">
+          <source src="trailer.mp4" type="video/mp4">
+          Your browser does not support embedded video.
+        </video>
+        <p class="small">Watch the trailer, then select Start the challenge when you are ready. English captions are included in the video.</p>
+      </div>
+    </section>
+
+    <section id="mapScreen" class="screen map-screen card">
+      <div class="stage-head">
+        <div class="step">MOVE</div>
+        <div>
+          <div class="kicker">Networking journey</div>
+          <h2 id="mapTitle">Walk to your next station</h2>
+          <p class="lead">Use ← → to walk along the hallway. At the highlighted doorway, use ↑ or ↓ to walk through the connector into the station. You can also press ENTER once you are at the doorway.</p>
+        </div>
+      </div>
+      <div class="journey-wrap">
+        <div>
+          <div class="hallmap" id="journeyMap" tabindex="0" aria-label="Networking journey hallway map">
+            <div class="room room1" id="room0">
+              <div class="room-head">Network Board</div>
+              <div class="status">Start here</div>
+              <svg viewBox="0 0 100 60" preserveAspectRatio="none" aria-hidden="true">
+                <rect x="12" y="10" width="76" height="36" fill="#eee8c5" stroke="#003c71" stroke-width="2"/>
+                <rect x="20" y="17" width="14" height="10" fill="#ffd200" stroke="#003c71" stroke-width="1.5"/>
+                <rect x="40" y="15" width="18" height="14" fill="#bdbdbd" stroke="#003c71" stroke-width="1.5"/>
+                <rect x="62" y="19" width="16" height="12" fill="#00a0df" stroke="#003c71" stroke-width="1.5"/>
+                <circle cx="27" cy="17" r="2.2" fill="#003c71"/>
+                <circle cx="49" cy="15" r="2.2" fill="#003c71"/>
+                <circle cx="70" cy="19" r="2.2" fill="#003c71"/>
+              </svg>
+            </div>
+            <div class="room room2" id="room1">
+              <div class="room-head">Prep Desk</div>
+              <div class="status">Research + questions</div>
+              <svg viewBox="0 0 100 60" preserveAspectRatio="none" aria-hidden="true">
+                <rect x="12" y="30" width="76" height="10" fill="#eee8c5" stroke="#003c71" stroke-width="2"/>
+                <rect x="44" y="14" width="18" height="12" fill="#d7eaf8" stroke="#003c71" stroke-width="2"/>
+                <rect x="24" y="8" width="10" height="9" fill="#ffd200" stroke="#003c71" stroke-width="1.5"/>
+                <rect x="37" y="8" width="10" height="9" fill="#00a0df" stroke="#003c71" stroke-width="1.5"/>
+                <rect x="50" y="8" width="10" height="9" fill="#bdbdbd" stroke="#003c71" stroke-width="1.5"/>
+              </svg>
+            </div>
+            <div class="room room3" id="room2">
+              <div class="room-head">Coffee Bar</div>
+              <div class="status">Main conversation</div>
+              <svg viewBox="0 0 100 60" preserveAspectRatio="none" aria-hidden="true">
+                <circle cx="33" cy="32" r="11" fill="#fff" stroke="#003c71" stroke-width="2"/>
+                <circle cx="67" cy="32" r="11" fill="#fff" stroke="#003c71" stroke-width="2"/>
+                <path d="M42 24 H58" stroke="#003c71" stroke-width="2"/>
+                <path d="M50 16 v8" stroke="#003c71" stroke-width="2"/>
+                <path d="M29 28 c2 -10 6 -10 8 0" fill="none" stroke="#003c71" stroke-width="1.8"/>
+                <path d="M63 28 c2 -10 6 -10 8 0" fill="none" stroke="#003c71" stroke-width="1.8"/>
+              </svg>
+            </div>
+            <div class="room room4" id="room3">
+              <div class="room-head">Follow-Up Inbox</div>
+              <div class="status">Send thank-you</div>
+              <svg viewBox="0 0 100 60" preserveAspectRatio="none" aria-hidden="true">
+                <rect x="18" y="12" width="64" height="36" fill="#fff" stroke="#003c71" stroke-width="2"/>
+                <path d="M18 16 L50 34 L82 16" fill="none" stroke="#003c71" stroke-width="2"/>
+                <path d="M18 48 L40 28 M82 48 L60 28" fill="none" stroke="#003c71" stroke-width="2"/>
+              </svg>
+            </div>
+
+            <div class="road"></div>
+            <div class="connector conn1"></div>
+            <div class="connector conn2"></div>
+            <div class="connector conn3"></div>
+            <div class="connector conn4"></div>
+            <div class="entrance-tag">ENTRANCE</div>
+            <div class="walker" id="walker" aria-label="Your character">YOU</div>
+          </div>
+
+          <div class="pad2" aria-label="Movement controls">
+            <span></span><button data-dir="up" aria-label="Move up">↑</button><span></span>
+            <button data-dir="left" aria-label="Move left">←</button><button id="enterRoomBtn" aria-label="Enter highlighted station">ENTER</button><button data-dir="right" aria-label="Move right">→</button>
+            <span></span><button data-dir="down" aria-label="Move down">↓</button><span></span>
+          </div>
+          <p class="map-note" id="mapNote">Walk to the highlighted station, line up with its doorway, then use ↑ or ↓ to move inside.</p>
+          <p class="legend">Route order: Network Board → Prep Desk → Coffee Bar → Follow-Up Inbox</p>
+        </div>
+
+        <div class="route-card" id="routeCard">
+          <h3>Your route</h3>
+          <div data-stop="0">🔎 Network Board</div>
+          <div data-stop="1">🗒 Prep Desk</div>
+          <div data-stop="2">☕ Coffee Bar</div>
+          <div data-stop="3">✉ Follow-Up Inbox</div>
+        </div>
+      </div>
+    </section>
+
+    <section id="game" class="screen card">
+      <div class="stage-head">
+        <div class="step" id="stepTag">1 / 9</div>
+        <div>
+          <div class="kicker" id="stageKicker">Choose your connection</div>
+          <h2 id="stageTitle">Who should you contact?</h2>
+          <p class="lead" id="stagePrompt"></p>
+        </div>
+      </div>
+      <div class="scene">
+        <div class="visual" id="visual"></div>
+        <div>
+          <div class="choices" id="choices"></div>
+          <div class="feedback" id="feedback" role="status" aria-live="polite"></div>
+          <div class="nextrow"><button class="btn" id="nextBtn" hidden>Next →</button></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="result" class="screen card">
+      <div class="result-grid">
+        <div class="bigscore"><div><strong id="finalScore">0</strong><br><span>/ 180</span></div></div>
+        <div>
+          <div class="kicker">Challenge complete</div>
+          <h2 id="resultTitle">Networking Pro</h2>
+          <p class="lead" id="resultText"></p>
+          <div class="recap" id="recap"></div>
+          <div class="topbar" style="padding:0;border:0;box-shadow:none">
+            <button class="btn" id="replayBtn">Play again ↻</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+  <div class="footer">Coffee Chat: The Informational Interview Challenge • Meet Your Network</div>
+</div>
+
+
+<div id="stationPop" class="station-pop" hidden>
+  <div class="station-card">
+    <div class="station-icon" id="stationIcon">☕</div>
+    <div class="kicker">You arrived</div>
+    <h2 id="stationName">Coffee Bar</h2>
+    <p id="stationDesc">The main conversation happens here.</p>
+  </div>
+</div>
+
+
+<script src="game-content.js"></script>
+<script>
+const TOTAL_TIME = 300;
+
+
+let index=0, score=0, picked=false, timerInt=null, seconds=TOTAL_TIME, startedAt=0;
+
+const $=s=>document.querySelector(s);
+$('#introLead').textContent=introCopy;
+function show(id){
+ document.querySelectorAll('.screen').forEach(x=>x.classList.remove('active'));
+ $('#'+id).classList.add('active');
+}
+function updateScore(){
+ $('#scoreText').textContent=score;
+ $('#scoreFill').style.width=(score/180*100)+'%';
+}
+function startTimer(){
+ clearInterval(timerInt);
+ timerInt=setInterval(()=>{
+   seconds=Math.max(0,TOTAL_TIME-Math.floor((Date.now()-startedAt)/1000));
+   const m=Math.floor(seconds/60), s=seconds%60;
+   $('#timer').textContent=`${m}:${String(s).padStart(2,'0')}`;
+   if(seconds===0){ clearInterval(timerInt); $('#timerBox').style.background='#7a241d'; finish(); }
+ },250);
+}
+function start(){
+ window.scrollTo({top:0,behavior:'smooth'});
+ index=0; score=0; picked=false; seconds=TOTAL_TIME; startedAt=Date.now();
+ $('#scoreBox').hidden=false; $('#timerBox').hidden=false;
+ $('#timerBox').style.background='var(--ink)';
+ updateScore();
+ $('#progressPill').textContent='5-Minute Challenge';
+ openMap(0,0);
+ startTimer();
+}
+
+
+function stationArrival(stopIndex, callback){
+ const m=stationMeta[stopIndex];
+ $('#stationIcon').textContent=m.icon;
+ $('#stationName').textContent=m.name;
+ $('#stationDesc').textContent=m.desc;
+ $('#stationPop').hidden=false;
+ setTimeout(()=>{ $('#stationPop').hidden=true; callback(); }, 800);
+}
+
+/* movement map */
+const stops=[
+ {doorX:24, roomY:'up', nextIndex:0, label:"Network Board"},
+ {doorX:74, roomY:'up', nextIndex:2, label:"Prep Desk"},
+ {doorX:24, roomY:'down', nextIndex:3, label:"Coffee Bar"},
+ {doorX:74, roomY:'down', nextIndex:8, label:"Follow-Up Inbox"}
+];
+let mapX=8, mapY=53, targetStop=0, afterMapIndex=0, enteringRoom=false;
+
+function setWalker(){
+ $('#walker').style.left=mapX+'%';
+ $('#walker').style.top=mapY+'%';
+ document.querySelectorAll('.room').forEach((el,i)=>el.classList.toggle('active',i===targetStop));
+ document.querySelectorAll('#routeCard [data-stop]').forEach(el=>{
+   const n=+el.dataset.stop;
+   el.classList.toggle('done',n<targetStop);
+   el.classList.toggle('here',n===targetStop);
+ });
+}
+
+function openMap(stopIndex,nextIndex){
+ targetStop=stopIndex; afterMapIndex=nextIndex; enteringRoom=false;
+ mapX = stopIndex===0 ? 8 : stopIndex===1 ? 42 : stopIndex===2 ? 58 : 42;
+ mapY = 53;
+ show('mapScreen');
+ setWalker();
+ $('#mapTitle').textContent='Walk to the '+stops[stopIndex].label;
+ $('#mapNote').textContent='Move left or right along the hallway. At the highlighted doorway, use '+(stops[stopIndex].roomY==='up'?'↑':'↓')+' to walk into the station.';
+ $('#progressPill').textContent='Travel to next station';
+ setTimeout(()=>$('#journeyMap').focus(),50);
+}
+
+function nearTargetDoor(){
+ return Math.abs(mapX - stops[targetStop].doorX) <= 4 && Math.abs(mapY-53) <= 4;
+}
+
+function insideTargetRoom(){
+ if(Math.abs(mapX - stops[targetStop].doorX) > 5) return false;
+ return stops[targetStop].roomY==='up' ? mapY <= 33 : mapY >= 73;
+}
+
+function finishEnteringRoom(){
+ enteringRoom=true;
+ $('#mapNote').textContent=`Entering ${stops[targetStop].label}…`;
+ setTimeout(()=>{
+   stationArrival(targetStop, ()=>{
+     index=afterMapIndex;
+     render();
+     show('game');
+     window.scrollTo({top:0,behavior:'smooth'});
+   });
+ },300);
+}
+
+function moveCharacter(dir){
+ if(!$('#mapScreen').classList.contains('active') || enteringRoom) return;
+
+ if(dir==='left' || dir==='right'){
+   // Horizontal travel happens on the hallway. If the player has started up/down
+   // a connector, bring them back to the hallway before moving sideways.
+   if(Math.abs(mapY-53)>2){
+     mapY += mapY<53 ? 5 : -5;
+     if(Math.abs(mapY-53)<5) mapY=53;
+   }else{
+     mapX += dir==='left' ? -4 : 4;
+     mapX=Math.max(8,Math.min(92,mapX));
+   }
+ }else{
+   if(Math.abs(mapX - stops[targetStop].doorX) > 4){
+     $('#mapNote').textContent='First line up with the highlighted doorway, then move '+(stops[targetStop].roomY==='up'?'up':'down')+' into the station.';
+     return;
+   }
+   const needed = stops[targetStop].roomY;
+   if(dir==='up' && needed==='up') mapY=Math.max(27,mapY-6);
+   else if(dir==='down' && needed==='down') mapY=Math.min(79,mapY+6);
+   else{
+     $('#mapNote').textContent='This station is on the '+(needed==='up'?'top':'bottom')+' side of the hallway. Use the '+(needed==='up'?'↑':'↓')+' arrow.';
+     return;
+   }
+ }
+
+ setWalker();
+
+ if(insideTargetRoom()){
+   finishEnteringRoom();
+   return;
+ }
+
+ if(nearTargetDoor()){
+   $('#mapNote').textContent='You reached the '+stops[targetStop].label+' doorway. Now use '+(stops[targetStop].roomY==='up'?'↑':'↓')+' to walk inside.';
+ }else if(Math.abs(mapY-53)>2){
+   $('#mapNote').textContent='Keep moving '+(stops[targetStop].roomY==='up'?'up':'down')+' through the doorway.';
+ }else{
+   $('#mapNote').textContent='Move along the hallway toward the highlighted '+stops[targetStop].label+'.';
+ }
+}
+
+function enterRoom(){
+ if(!$('#mapScreen').classList.contains('active') || enteringRoom) return;
+ if(!nearTargetDoor()){
+   $('#mapNote').textContent='Move to the highlighted doorway first.';
+   return;
+ }
+ // ENTER now visibly moves the character through the connector before opening the station.
+ enteringRoom=true;
+ const dest = stops[targetStop].roomY==='up' ? 31 : 75;
+ const step = stops[targetStop].roomY==='up' ? -6 : 6;
+ const animate = setInterval(()=>{
+   mapY += step;
+   if((step<0 && mapY<=dest) || (step>0 && mapY>=dest)){
+     mapY=dest;
+     clearInterval(animate);
+     setWalker();
+     finishEnteringRoom();
+   }else{
+     setWalker();
+   }
+ },90);
+}
+
+document.querySelectorAll('[data-dir]').forEach(btn=>{
+ btn.onclick=()=>moveCharacter(btn.dataset.dir);
+});
+$('#enterRoomBtn').onclick=enterRoom;
+
+addEventListener('keydown',e=>{
+ if(!$('#mapScreen').classList.contains('active')) return;
+ const keys={
+   ArrowLeft:'left',a:'left',A:'left',
+   ArrowRight:'right',d:'right',D:'right',
+   ArrowUp:'up',w:'up',W:'up',
+   ArrowDown:'down',s:'down',S:'down'
+ };
+ if(keys[e.key]){
+   e.preventDefault();
+   moveCharacter(keys[e.key]);
+ }else if(e.key==='Enter' || e.key===' '){
+   e.preventDefault();
+   enterRoom();
+ }
+});
+
+/* game flow */
+function render(){
+ picked=false;
+ const st=stages[index];
+ $('#stepTag').textContent=`${index+1} / ${stages.length}`;
+ $('#stageKicker').textContent=st.kicker;
+ $('#stageTitle').textContent=st.title;
+ $('#stagePrompt').textContent=st.prompt;
+ $('#visual').innerHTML=st.visual;
+ $('#feedback').className='feedback';
+ $('#feedback').innerHTML='';
+ $('#nextBtn').hidden=true;
+ $('#progressPill').textContent=st.station;
+ const c=$('#choices'); c.innerHTML='';
+ st.choices.forEach((ch,i)=>{
+   const b=document.createElement('button');
+   b.className='choice';
+   b.innerHTML=`<span class="letter">${String.fromCharCode(65+i)}</span><span>${ch[0]}</span>`;
+   b.onclick=()=>choose(i);
+   c.appendChild(b);
+ });
+}
+function choose(i){
+ if(picked) return;
+ picked=true;
+ document.querySelectorAll('.choice').forEach(x=>x.disabled=true);
+ const ch=stages[index].choices[i];
+ score += ch[1];
+ updateScore();
+ const f=$('#feedback');
+ f.className=`feedback show ${ch[2]}`;
+ f.innerHTML=`<b>${ch[3]}</b>${ch[4]}`;
+ $('#nextBtn').hidden=false;
+ $('#nextBtn').textContent=index===stages.length-1?'See my result →':'Next →';
+}
+function next(){
+ if(!picked) return;
+ if(index===1) openMap(1,2);
+ else if(index===2) openMap(2,3);
+ else if(index===7) openMap(3,8);
+ else if(index<stages.length-1){ index++; render(); window.scrollTo({top:0,behavior:'smooth'}); }
+ else finish();
+}
+function finish(){
+ clearInterval(timerInt);
+ show('result');
+ $('#scoreBox').hidden=true;
+ $('#timerBox').hidden=true;
+ $('#progressPill').textContent='Challenge Complete';
+ $('#finalScore').textContent=score;
+ const elapsed=Math.min(999,Math.round((Date.now()-startedAt)/1000));
+ const {title,text}=resultCopy[score>=150?0:score>=110?1:2];
+ $('#resultTitle').textContent=title;
+ $('#resultText').textContent=text + ` Your play time: ${Math.floor(elapsed/60)}:${String(elapsed%60).padStart(2,'0')}.`;
+ $('#recap').innerHTML = recapItems.map(t=>`<div><b>• ${t[0]}</b><br><span class="small">${t[1]}</span></div>`).join('');
+ window.scrollTo({top:0,behavior:'smooth'});
+}
+
+/* Final Powtoon trailer */
+const trailerVideo = $('#coffeeTrailerVideo');
+$('#startBtn').onclick=()=>{trailerVideo.pause();start();};
+$('#nextBtn').onclick=next;
+$('#replayBtn').onclick=start;
+$('#trailerBtn').onclick=()=>{
+  trailerVideo.scrollIntoView({behavior:'smooth',block:'center'});
+  if(trailerVideo.ended) trailerVideo.currentTime=0;
+  trailerVideo.play().catch(()=>{trailerVideo.focus();});
+};
+</script>
+</body>
+</html>
